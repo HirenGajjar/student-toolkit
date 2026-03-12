@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body{background-color:#0a0a0a}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+        .calc-btn{background:#111;border:1px solid #222;border-radius:10px;color:#d4d4d8;font-size:0.9rem;font-weight:500;padding:14px 10px;cursor:pointer;transition:all 0.15s;user-select:none;text-align:center;}
+        .calc-btn:hover{border-color:#444;background:#1c1c1c;color:#fff;}
+        .calc-btn:active{transform:scale(0.95);}
+        .calc-btn.accent{background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);color:#818cf8;}
+        .calc-btn.accent:hover{background:rgba(99,102,241,0.25);color:#a5b4fc;}
+        .calc-btn.action{background:#1c1c1c;border-color:#333;color:#a1a1aa;}
+        .calc-btn.equals{background:#6366f1;border-color:#6366f1;color:#fff;font-size:1.25rem;}
+        .calc-btn.equals:hover{background:#818cf8;}
+        #display{font-size:2rem;font-weight:700;color:#fff;text-align:right;padding:16px 0 4px;letter-spacing:-0.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        #expression{font-size:0.8rem;color:#555;text-align:right;min-height:18px;}
+        #history-list li{font-size:0.78rem;color:#555;text-align:right;padding:3px 0;border-bottom:1px solid #1c1c1c;}
+        #history-list li:last-child{color:#a1a1aa;}
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-sm mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Scientific Calculator</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-sm mx-auto w-full px-4 py-6">
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+            <!-- Display -->
+            <div class="px-5 pt-5 pb-3">
+                <div id="expression" class="text-zinc-600 text-sm text-right min-h-[20px]"></div>
+                <div id="display">0</div>
+                <ul id="history-list" class="mt-1 max-h-16 overflow-y-auto"></ul>
+            </div>
+            <!-- Mode toggle -->
+            <div class="flex px-5 pb-3 gap-2">
+                <button id="mode-deg" class="px-3 py-1 text-xs rounded-lg bg-accent text-white font-medium">DEG</button>
+                <button id="mode-rad" class="px-3 py-1 text-xs rounded-lg border border-border text-zinc-500 font-medium">RAD</button>
+                <button id="clear-history" class="ml-auto px-3 py-1 text-xs rounded-lg border border-border text-zinc-600 hover:text-zinc-400">Clear hist.</button>
+            </div>
+            <!-- Buttons grid -->
+            <div class="grid grid-cols-5 gap-1.5 p-3">
+                <!-- Row 1: scientific -->
+                <button class="calc-btn accent" data-val="Math.sin(">sin</button>
+                <button class="calc-btn accent" data-val="Math.cos(">cos</button>
+                <button class="calc-btn accent" data-val="Math.tan(">tan</button>
+                <button class="calc-btn accent" data-val="Math.log10(">log</button>
+                <button class="calc-btn accent" data-val="Math.log(">ln</button>
+                <!-- Row 2 -->
+                <button class="calc-btn accent" data-val="Math.asin(">sin⁻¹</button>
+                <button class="calc-btn accent" data-val="Math.acos(">cos⁻¹</button>
+                <button class="calc-btn accent" data-val="Math.atan(">tan⁻¹</button>
+                <button class="calc-btn accent" data-val="Math.sqrt(">√</button>
+                <button class="calc-btn accent" data-val="**2">x²</button>
+                <!-- Row 3 -->
+                <button class="calc-btn accent" data-val="Math.PI">π</button>
+                <button class="calc-btn accent" data-val="Math.E">e</button>
+                <button class="calc-btn accent" data-val="**">xʸ</button>
+                <button class="calc-btn accent" data-val="Math.abs(">|x|</button>
+                <button class="calc-btn accent" data-val="Math.factorial(">n!</button>
+                <!-- Row 4: regular -->
+                <button class="calc-btn action" data-action="clear">AC</button>
+                <button class="calc-btn action" data-action="del">⌫</button>
+                <button class="calc-btn" data-val="(">(</button>
+                <button class="calc-btn" data-val=")">)</button>
+                <button class="calc-btn accent" data-val="/">÷</button>
+                <!-- Row 5 -->
+                <button class="calc-btn" data-val="7">7</button>
+                <button class="calc-btn" data-val="8">8</button>
+                <button class="calc-btn" data-val="9">9</button>
+                <button class="calc-btn col-span-1" data-val="%">%</button>
+                <button class="calc-btn accent" data-val="*">×</button>
+                <!-- Row 6 -->
+                <button class="calc-btn" data-val="4">4</button>
+                <button class="calc-btn" data-val="5">5</button>
+                <button class="calc-btn" data-val="6">6</button>
+                <button class="calc-btn" data-val="1/x" data-action="reciprocal">1/x</button>
+                <button class="calc-btn accent" data-val="-">−</button>
+                <!-- Row 7 -->
+                <button class="calc-btn" data-val="1">1</button>
+                <button class="calc-btn" data-val="2">2</button>
+                <button class="calc-btn" data-val="3">3</button>
+                <button class="calc-btn" data-val=",">EXP</button>
+                <button class="calc-btn accent" data-val="+">+</button>
+                <!-- Row 8 -->
+                <button class="calc-btn col-span-2" data-val="0">0</button>
+                <button class="calc-btn" data-val=".">.</button>
+                <button class="calc-btn action" data-action="sign">±</button>
+                <button class="calc-btn equals" data-action="evaluate">=</button>
+            </div>
+        </div>
+    </main>
+    <footer class="border-t border-border mt-auto"><div class="max-w-sm mx-auto px-4 py-4 text-center text-xs text-zinc-700">Runs entirely in your browser.</div></footer>
+    <script src="../scripts/scientific-calculator.js"></script>
+</body>
+</html>

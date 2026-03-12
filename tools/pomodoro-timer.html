@@ -1,72 +1,116 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pomodoro Timer | Student Toolkit</title>
-    <link rel="stylesheet" href="../style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { surface: '#111111', border: '#222222', accent: '#6366f1' }, fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+        }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { background-color: #0a0a0a; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+        /* Timer ring */
+        .progress-ring { transform: rotate(-90deg); }
+        .progress-ring-bg { fill: none; stroke: #1c1c1c; }
+        .progress-ring-fg { fill: none; stroke: #6366f1; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+        #time-display { font-size: 3.5rem; font-weight: 700; letter-spacing: -0.03em; color: white; font-variant-numeric: tabular-nums; }
+
+        /* Mode buttons */
+        .mode-btn { padding: 6px 16px; border-radius: 9999px; font-size: 0.8125rem; font-weight: 500; color: #71717a; border: 1px solid transparent; transition: all 0.2s; cursor: pointer; background: none; }
+        .mode-btn.active { color: white; background: #1c1c1c; border-color: #333; }
+        .mode-btn:not(.active):hover { color: #a1a1aa; }
+
+        /* Task list items */
+        #task-list li { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #1c1c1c; }
+        #task-list li:last-child { border-bottom: none; }
+        #task-list li.completed .task-text { text-decoration: line-through; color: #52525b; }
+        .task-checkbox { width:16px; height:16px; accent-color:#6366f1; cursor:pointer; flex-shrink:0; }
+        .task-text { flex: 1; font-size: 0.875rem; color: #d4d4d8; }
+        .delete-task-btn { background:none; border:none; color:#3f3f46; font-size:1rem; cursor:pointer; padding:0 2px; line-height:1; flex-shrink:0; }
+        .delete-task-btn:hover { color: #ef4444; }
+    </style>
 </head>
-<body>
-    <header class="tool-header">
-        <div class="container">
-            <a href="../index.html" class="back-link">&larr; Back to All Tools</a>
-            <h1>Pomodoro Timer</h1>
-            <p class="subtitle">Stay focused and manage your study sessions effectively.</p>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                All Tools
+            </a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Pomodoro Timer</h1>
         </div>
     </header>
 
-    <main class="container">
-        <div class="pomodoro-container">
-            <!-- Timer Section -->
-            <div class="timer-card">
-                <div class="mode-selector">
-                    <button id="pomodoro-btn" class="mode-btn active" data-mode="pomodoro">Pomodoro</button>
-                    <button id="short-break-btn" class="mode-btn" data-mode="shortBreak">Short Break</button>
-                    <button id="long-break-btn" class="mode-btn" data-mode="longBreak">Long Break</button>
+    <main class="flex-1 max-w-2xl mx-auto w-full px-4 py-10">
+        <div class="flex flex-col gap-8">
+
+            <!-- Timer Card -->
+            <div class="bg-surface border border-border rounded-2xl p-8 flex flex-col items-center gap-6">
+                <!-- Mode Selector -->
+                <div class="mode-selector flex gap-1">
+                    <button class="mode-btn active" id="pomodoro-btn" data-mode="pomodoro">Focus</button>
+                    <button class="mode-btn" id="short-break-btn" data-mode="shortBreak">Short Break</button>
+                    <button class="mode-btn" id="long-break-btn" data-mode="longBreak">Long Break</button>
                 </div>
 
-                <div class="timer-display-container">
-                    <svg class="progress-ring" width="220" height="220">
-                        <circle class="progress-ring-bg" stroke-width="8" r="100" cx="110" cy="110" />
-                        <circle id="progress-ring-fg" class="progress-ring-fg" stroke-width="8" r="100" cx="110" cy="110" />
+                <!-- Ring + Time Display -->
+                <div class="relative flex items-center justify-center">
+                    <svg class="progress-ring" width="200" height="200">
+                        <circle class="progress-ring-bg" stroke-width="6" r="90" cx="100" cy="100"/>
+                        <circle id="progress-ring-fg" class="progress-ring-fg" stroke-width="6" r="90" cx="100" cy="100"/>
                     </svg>
-                    <div id="time-display" class="time-display">25:00</div>
+                    <div class="absolute flex flex-col items-center">
+                        <div id="time-display">25:00</div>
+                    </div>
                 </div>
 
-                <div class="timer-controls">
-                    <button id="start-btn" class="button-primary">Start</button>
-                    <button id="reset-btn" class="button-secondary">
-                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2v6h6M2.66 15.57a10 10 0 1 0 .57-8.38"/></svg>
+                <!-- Controls -->
+                <div class="flex items-center gap-3">
+                    <button id="start-btn" class="px-8 py-3 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-indigo-400 transition-colors min-w-[100px]">Start</button>
+                    <button id="reset-btn" class="p-3 rounded-xl bg-surface border border-border text-zinc-400 hover:text-white hover:border-zinc-500 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2v6h6M2.66 15.57a10 10 0 1 0 .57-8.38"/></svg>
                     </button>
                 </div>
-                 <div id="session-tracker" class="session-tracker"></div>
+
+                <div id="session-tracker" class="text-xs text-zinc-600"></div>
             </div>
 
-            <!-- Task List Section -->
-            <div class="task-list-card">
-                <h3>Tasks for this Session</h3>
-                <form id="task-form" class="task-form">
-                    <input type="text" id="task-input" class="form-input" placeholder="Add a new task..." autocomplete="off">
-                    <button type="submit">+</button>
+            <!-- Task List Card -->
+            <div class="bg-surface border border-border rounded-2xl p-6 flex flex-col gap-4">
+                <h3 class="font-semibold text-white text-sm">Session Tasks</h3>
+
+                <form id="task-form" class="flex gap-2">
+                    <input type="text" id="task-input" placeholder="Add a task…" autocomplete="off" class="flex-1 bg-[#0a0a0a] border border-border rounded-xl px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-accent/20 text-accent border border-accent/30 text-sm font-semibold hover:bg-accent/30 transition-all">+</button>
                 </form>
-                <ul id="task-list" class="task-list">
-                    <!-- Tasks will be added here by JS -->
+
+                <ul id="task-list" class="flex flex-col min-h-[40px]">
+                    <!-- populated by JS -->
                 </ul>
             </div>
+
         </div>
     </main>
 
-    <footer>
-        <p>&copy; 2025 Student Toolkit. Built with ❤️ by Aviraj Saha in Kolkata.</p>
+    <footer class="border-t border-border mt-6">
+        <div class="max-w-2xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Tasks saved in your browser's local storage.</div>
     </footer>
 
-    <!-- Audio for alarm -->
     <audio id="alarm-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-clear-announce-tones-2861.mp3" preload="auto"></audio>
-
     <script src="../scripts/pomodoro-timer.js"></script>
 </body>
 </html>
-

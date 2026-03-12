@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcard Maker | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body{background-color:#0a0a0a}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+        .flashcard{perspective:1200px;height:220px;}
+        .flashcard-inner{position:relative;width:100%;height:100%;transition:transform 0.5s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;}
+        .flashcard-inner.flipped{transform:rotateY(180deg);}
+        .flashcard-front,.flashcard-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:1rem;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center;}
+        .flashcard-front{background:#111;border:1px solid #222;}
+        .flashcard-back{background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.3);transform:rotateY(180deg);}
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Flashcard Maker</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-2xl mx-auto w-full px-4 py-8">
+        <!-- View toggle -->
+        <div class="flex gap-2 mb-6">
+            <button id="tab-study" class="px-4 py-2 rounded-xl text-sm font-medium border border-accent bg-accent/10 text-white">Study</button>
+            <button id="tab-edit" class="px-4 py-2 rounded-xl text-sm font-medium border border-border text-zinc-400 hover:border-accent/50">Edit Cards</button>
+        </div>
+
+        <!-- STUDY VIEW -->
+        <div id="study-view">
+            <div id="deck-empty" class="text-center py-16 text-zinc-600">
+                <p>No cards yet. Go to <strong class="text-zinc-400">Edit Cards</strong> to add some.</p>
+            </div>
+            <div id="study-area" class="hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="card-progress" class="text-xs text-zinc-500"></span>
+                    <div class="flex gap-2">
+                        <button id="shuffle-btn" class="p-1.5 rounded-lg border border-border text-zinc-600 hover:text-white hover:border-zinc-500 transition-colors" title="Shuffle"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg></button>
+                        <button id="restart-btn" class="p-1.5 rounded-lg border border-border text-zinc-600 hover:text-white hover:border-zinc-500 transition-colors" title="Restart"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+                    </div>
+                </div>
+
+                <div class="flashcard cursor-pointer mb-6" id="flashcard">
+                    <div class="flashcard-inner" id="flashcard-inner">
+                        <div class="flashcard-front">
+                            <div>
+                                <p class="text-xs text-zinc-600 mb-3 uppercase tracking-widest">Question</p>
+                                <p id="card-front" class="text-lg font-medium text-white"></p>
+                            </div>
+                        </div>
+                        <div class="flashcard-back">
+                            <div>
+                                <p class="text-xs text-indigo-400/70 mb-3 uppercase tracking-widest">Answer</p>
+                                <p id="card-back" class="text-lg font-medium text-white"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-center text-xs text-zinc-600 mb-6">Click card to flip</p>
+
+                <div class="flex gap-3 justify-center">
+                    <button id="prev-btn" class="px-6 py-2.5 rounded-xl border border-border text-zinc-400 font-semibold text-sm hover:border-zinc-500 transition-colors disabled:opacity-30">← Prev</button>
+                    <button id="next-btn" class="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-indigo-400 transition-colors">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EDIT VIEW -->
+        <div id="edit-view" class="hidden">
+            <div id="cards-list" class="flex flex-col gap-3 mb-4"></div>
+            <button id="add-card-btn" class="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors mt-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add card
+            </button>
+        </div>
+    </main>
+    <footer class="border-t border-border mt-auto"><div class="max-w-2xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Saved locally in your browser.</div></footer>
+    <script src="../scripts/flashcard-maker.js"></script>
+</body>
+</html>

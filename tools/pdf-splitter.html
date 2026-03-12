@@ -1,87 +1,119 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PDF Splitter | Student Toolkit</title>
-    <link rel="stylesheet" href="../style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { surface: '#111111', border: '#222222', accent: '#6366f1' }, fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+        }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { background-color: #0a0a0a; }
+        #drop-zone.drag-over { border-color: #6366f1; background-color: rgba(99,102,241,0.05); }
+        ::-webkit-scrollbar { width: 6px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        .preview-page { display:inline-block; margin-right:12px; text-align:center; }
+        .preview-page canvas { border:1px solid #222; border-radius:6px; display:block; }
+        .preview-page .page-number { display:block; font-size:11px; color:#555; margin-top:4px; }
+        #preview-loader { display:flex; align-items:center; justify-content:center; padding:24px; }
+        #preview-loader::after { content:''; width:20px; height:20px; border:2px solid #333; border-top-color:#6366f1; border-radius:50%; animation:spin 0.7s linear infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+    </style>
 </head>
-<body>
-    <header class="tool-header">
-        <div class="container">
-            <a href="../index.html" class="back-link">&larr; Back to All Tools</a>
-            <h1>PDF Splitter</h1>
-            <p class="subtitle">Extract pages or split a PDF into multiple files.</p>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                All Tools
+            </a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">PDF Splitter</h1>
         </div>
     </header>
 
-    <main class="container">
-        <div class="tool-container">
-            <!-- Step 1: File Input -->
-            <div id="drop-zone" class="drop-zone">
-                <div class="drop-zone-prompt">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                    <p>Drag & drop a single PDF file here</p>
-                    <p class="small-text">or</p>
-                    <button id="browse-btn" class="button-secondary">Browse File</button>
+    <main class="flex-1 max-w-2xl mx-auto w-full px-4 py-10">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-white mb-1">Split PDF</h2>
+            <p class="text-zinc-400 text-sm">Extract specific pages or split every page into separate files.</p>
+        </div>
+
+        <!-- Drop Zone -->
+        <div id="drop-zone" class="border-2 border-dashed border-border rounded-2xl p-10 flex flex-col items-center gap-4 text-center transition-all duration-200 cursor-pointer">
+            <div class="text-zinc-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </div>
+            <div>
+                <p class="text-zinc-300 font-medium">Drop a PDF here</p>
+                <p class="text-zinc-600 text-sm mt-1">or</p>
+            </div>
+            <button id="browse-btn" class="px-4 py-2 rounded-lg bg-surface border border-border text-zinc-300 text-sm font-medium hover:border-accent/60 hover:text-white transition-all">Browse File</button>
+            <input type="file" id="file-input" accept="application/pdf" hidden>
+        </div>
+
+        <!-- Split Options -->
+        <div id="split-options" class="mt-6 flex flex-col gap-5" hidden>
+            <div id="file-info-display" class="text-sm text-zinc-400 bg-surface border border-border rounded-xl px-4 py-3"></div>
+
+            <!-- Mode Selector -->
+            <div>
+                <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium mb-3">Split mode</p>
+                <div class="flex gap-2">
+                    <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-surface cursor-pointer hover:border-accent/60 transition-all has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                        <input type="radio" id="mode-extract" name="split-mode" value="extract" checked class="accent-accent">
+                        <span class="text-sm text-zinc-200">Extract Pages</span>
+                    </label>
+                    <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-surface cursor-pointer hover:border-accent/60 transition-all has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                        <input type="radio" id="mode-split-all" name="split-mode" value="split-all" class="accent-accent">
+                        <span class="text-sm text-zinc-200">Split Every Page</span>
+                    </label>
                 </div>
-                <input type="file" id="file-input" accept="application/pdf" hidden>
             </div>
 
-            <!-- Step 2: Splitting Options -->
-            <div id="split-options" class="split-options-container" hidden>
-                <div id="file-info-display" class="file-info"></div>
-                
-                 <div class="split-mode-selector">
-                    <div class="mode-option">
-                        <input type="radio" id="mode-extract" name="split-mode" value="extract" checked>
-                        <label for="mode-extract">Extract Pages</label>
-                    </div>
-                    <div class="mode-option">
-                        <input type="radio" id="mode-split-all" name="split-mode" value="split-all">
-                        <label for="mode-split-all">Split Every Page</label>
-                    </div>
-                </div>
-
-                <div id="extract-options">
-                    <label for="page-ranges">Enter pages or ranges to extract:</label>
-                    <input type="text" id="page-ranges" class="text-input" placeholder="e.g., 1-5, 8, 10-12">
-                </div>
+            <!-- Page Range -->
+            <div id="extract-options">
+                <label for="page-ranges" class="block text-xs text-zinc-500 uppercase tracking-widest font-medium mb-2">Pages to extract</label>
+                <input type="text" id="page-ranges" placeholder="e.g. 1-5, 8, 10-12" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors">
             </div>
-            
-            <!-- Step 3: Preview -->
-            <div id="preview-container" class="preview-container" hidden>
-                <h3>Document Preview</h3>
-                <div id="preview-loader" class="loader"></div>
-                <div id="preview-pages"></div>
-            </div>
+        </div>
 
-            <!-- Error Message -->
-            <p id="error-message" class="error-message" hidden></p>
-
-            <!-- Step 4: Action Button -->
-            <div class="action-container">
-                <button id="split-btn" class="button-primary" disabled>Split PDF</button>
+        <!-- Preview -->
+        <div id="preview-container" class="mt-6" hidden>
+            <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium mb-3">Preview</p>
+            <div class="overflow-x-auto bg-surface border border-border rounded-xl p-4 preview-scroll">
+                <div id="preview-loader" hidden></div>
+                <div id="preview-pages" class="flex gap-3 min-h-[80px]"></div>
             </div>
+        </div>
+
+        <!-- Error -->
+        <p id="error-message" class="mt-4 text-sm text-red-400 bg-red-950/40 border border-red-900 rounded-xl px-4 py-3" hidden></p>
+
+        <!-- Action -->
+        <div class="mt-6">
+            <button id="split-btn" class="w-full py-3 px-6 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-indigo-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+                Split PDF
+            </button>
         </div>
     </main>
 
-    <footer>
-        <p>&copy; 2025 Student Toolkit. Built with ❤️ by Aviraj Saha in Kolkata.</p>
+    <footer class="border-t border-border">
+        <div class="max-w-2xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Nothing is uploaded. Runs entirely in your browser.</div>
     </footer>
 
-    <!-- Required Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip/dist/jszip.min.js"></script>
-    <!-- pdf.js for rendering previews (FIXED CDN LINK) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    
-    <!-- Tool-specific script -->
     <script src="../scripts/pdf-splitter.js"></script>
 </body>
 </html>
-
-

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Converter | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>body{background-color:#0a0a0a}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}</style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Case Converter</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-3xl mx-auto w-full px-4 py-10">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-white mb-1">Case Converter</h2>
+            <p class="text-zinc-400 text-sm">Transform text case instantly. Paste or type below and pick a conversion.</p>
+        </div>
+
+        <textarea id="text-input" placeholder="Paste or type your text here…" rows="8"
+            class="w-full bg-surface border border-border rounded-2xl p-5 text-sm text-zinc-200 placeholder-zinc-600 outline-none focus:border-accent transition-colors leading-relaxed resize-none"></textarea>
+
+        <!-- Conversion buttons -->
+        <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button id="btn-upper" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">UPPERCASE</span>
+                HELLO WORLD
+            </button>
+            <button id="btn-lower" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">lowercase</span>
+                hello world
+            </button>
+            <button id="btn-title" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">Title Case</span>
+                Hello World
+            </button>
+            <button id="btn-sentence" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">Sentence case</span>
+                Hello world
+            </button>
+            <button id="btn-camel" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">camelCase</span>
+                helloWorld
+            </button>
+            <button id="btn-snake" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">snake_case</span>
+                hello_world
+            </button>
+            <button id="btn-kebab" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">kebab-case</span>
+                hello-world
+            </button>
+            <button id="btn-pascal" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">PascalCase</span>
+                HelloWorld
+            </button>
+            <button id="btn-alternate" class="case-btn px-4 py-3 rounded-xl bg-surface border border-border text-zinc-200 text-sm font-medium hover:border-accent/60 hover:text-white transition-all text-left">
+                <span class="font-semibold block text-xs text-zinc-500 mb-0.5">aLtErNaTe</span>
+                hElLo WoRlD
+            </button>
+        </div>
+
+        <!-- Output -->
+        <div id="output-section" class="mt-6" hidden>
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium">Result</p>
+                <button id="copy-btn" class="text-xs text-accent hover:text-indigo-300 transition-colors">Copy</button>
+            </div>
+            <div id="output-text" class="w-full bg-surface border border-border rounded-2xl p-5 text-sm text-zinc-200 leading-relaxed min-h-[80px] whitespace-pre-wrap break-words"></div>
+        </div>
+    </main>
+    <footer class="border-t border-border mt-8"><div class="max-w-3xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Runs entirely in your browser.</div></footer>
+    <script src="../scripts/case-converter.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Images to PDF | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body{background-color:#0a0a0a}#drop-zone.drag-over{border-color:#6366f1;background-color:rgba(99,102,241,0.05)}
+        ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+        .img-thumb{position:relative;border-radius:8px;overflow:hidden;border:1px solid #333;aspect-ratio:3/4;background:#111;cursor:grab;}
+        .img-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+        .img-thumb .remove-img{position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.7);border:none;border-radius:50%;width:22px;height:22px;color:#aaa;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity 0.15s;}
+        .img-thumb:hover .remove-img{opacity:1;}
+        .img-thumb .remove-img:hover{color:#ef4444;}
+        .img-thumb.dragging{opacity:0.3;}
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Images to PDF</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-3xl mx-auto w-full px-4 py-10">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-white mb-1">Images to PDF</h2>
+            <p class="text-zinc-400 text-sm">Combine JPG, PNG or WebP images into a single PDF. Drag to reorder.</p>
+        </div>
+
+        <div id="drop-zone" class="border-2 border-dashed border-border rounded-2xl p-10 flex flex-col items-center gap-4 text-center transition-all duration-200 cursor-pointer">
+            <div class="text-zinc-600"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>
+            <div><p class="text-zinc-300 font-medium">Drop images here</p><p class="text-zinc-500 text-xs mt-1">JPG, PNG, WebP, GIF</p><p class="text-zinc-600 text-sm mt-1">or</p></div>
+            <button id="browse-btn" class="px-4 py-2 rounded-lg bg-surface border border-border text-zinc-300 text-sm font-medium hover:border-accent/60 hover:text-white transition-all">Browse Images</button>
+            <input type="file" id="file-input" multiple accept="image/*" hidden>
+        </div>
+
+        <div id="images-panel" class="mt-6 flex flex-col gap-4" hidden>
+            <div class="flex items-center justify-between">
+                <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium">Images — drag to reorder</p>
+                <button id="add-more-btn" class="text-xs text-accent hover:text-indigo-300 transition-colors">+ Add more</button>
+            </div>
+            <div id="images-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+            <div>
+                <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium mb-3">Page size</p>
+                <div class="flex gap-2 flex-wrap">
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-surface cursor-pointer hover:border-accent/60 transition-all has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                        <input type="radio" name="page-size" value="fit" checked class="accent-accent">
+                        <span class="text-sm text-zinc-200">Fit to image</span>
+                    </label>
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-border bg-surface cursor-pointer hover:border-accent/60 transition-all has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                        <input type="radio" name="page-size" value="a4" class="accent-accent">
+                        <span class="text-sm text-zinc-200">A4 (fit inside)</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <p id="error-message" class="mt-4 text-sm text-red-400 bg-red-950/40 border border-red-900 rounded-xl px-4 py-3" hidden></p>
+        <div class="mt-6">
+            <button id="convert-btn" class="w-full py-3 px-6 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-indigo-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed" disabled>Create PDF</button>
+        </div>
+    </main>
+    <footer class="border-t border-border"><div class="max-w-3xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Nothing is uploaded. Runs entirely in your browser.</div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script src="../scripts/images-to-pdf.js"></script>
+</body>
+</html>

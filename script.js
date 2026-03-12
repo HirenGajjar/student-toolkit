@@ -1,56 +1,46 @@
 document.addEventListener('DOMContentLoaded', () => {
     const searchBox = document.getElementById('search-box');
+    // Only select tool cards that are actually links (implemented tools)
     const allToolCards = document.querySelectorAll('.tool-card');
 
-    // 1. Create a searchable list from your HTML tool cards
-    // This way, you don't have to manually create a list in JS.
     const tools = Array.from(allToolCards).map((card, index) => {
-        // We use an index to uniquely identify each card later.
-        card.setAttribute('data-index', index); 
-        return {
-            index: index,
-            title: card.querySelector('h2').textContent.trim(),
-            description: card.querySelector('p').textContent.trim()
-        };
+        card.setAttribute('data-index', index);
+        const title = card.querySelector('p:first-of-type')?.textContent.trim() || '';
+        const desc = card.querySelector('p:last-of-type')?.textContent.trim() || '';
+        return { index, title, description: desc };
     });
 
-    // 2. Configure Fuse.js for fuzzy searching
-    const options = {
-        // The `keys` are the properties in your `tools` array to search through.
+    const fuse = new Fuse(tools, {
         keys: ['title', 'description'],
-        // `threshold` controls how "fuzzy" the search is. 0.0 is a perfect match, 1.0 matches anything. 
-        // A value around 0.4 is usually a good balance.
-        threshold: 0.4, 
-    };
+        threshold: 0.4,
+    });
 
-    const fuse = new Fuse(tools, options);
+    searchBox.addEventListener('input', (e) => {
+        const term = e.target.value.trim();
 
-    // 3. Set up the search event listener
-    searchBox.addEventListener('input', (event) => {
-        const searchTerm = event.target.value;
-
-        // If the search box is empty, show all the cards and exit.
-        if (searchTerm.trim() === '') {
-            allToolCards.forEach(card => {
-                card.style.display = 'flex';
-            });
+        if (!term) {
+            allToolCards.forEach(card => card.classList.remove('hidden'));
+            // Also show all section headings
+            document.querySelectorAll('section').forEach(s => s.classList.remove('hidden'));
             return;
         }
 
-        // Perform the fuzzy search
-        const results = fuse.search(searchTerm);
-        
-        // Create a set of indices for the tools that matched the search
-        const visibleIndices = new Set(results.map(result => result.item.index));
+        const results = fuse.search(term);
+        const visibleIndices = new Set(results.map(r => r.item.index));
 
-        // Show or hide cards based on the search results
         allToolCards.forEach(card => {
-            const cardIndex = parseInt(card.getAttribute('data-index'), 10);
-            if (visibleIndices.has(cardIndex)) {
-                card.style.display = 'flex'; // Show matching card
+            const idx = parseInt(card.getAttribute('data-index'), 10);
+            if (visibleIndices.has(idx)) {
+                card.classList.remove('hidden');
             } else {
-                card.style.display = 'none'; // Hide non-matching card
+                card.classList.add('hidden');
             }
+        });
+
+        // Hide sections that have no visible cards
+        document.querySelectorAll('section').forEach(section => {
+            const visibleCards = section.querySelectorAll('.tool-card:not(.hidden)');
+            section.classList.toggle('hidden', visibleCards.length === 0);
         });
     });
 });

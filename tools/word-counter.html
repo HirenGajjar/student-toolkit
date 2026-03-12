@@ -1,94 +1,128 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Word Counter & Analyzer | Student Toolkit</title>
-    <link rel="stylesheet" href="../style.css">
+    <title>Word Counter | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { surface: '#111111', border: '#222222', accent: '#6366f1' }, fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+        }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { background-color: #0a0a0a; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        #text-input { resize: vertical; }
+    </style>
 </head>
-<body>
-    <header class="tool-header">
-        <div class="container">
-            <a href="../index.html" class="back-link">&larr; Back to All Tools</a>
-            <h1>Word Counter & Text Analyzer</h1>
-            <p class="subtitle">Get detailed insights into your writing beyond just word count.</p>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                All Tools
+            </a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Word Counter</h1>
         </div>
     </header>
 
-    <main class="container">
-        <div class="analyzer-container">
-            <!-- Left side: Text Input -->
-            <div class="text-input-area">
-                <textarea id="text-input" placeholder="Start typing or paste your text here..."></textarea>
+    <main class="flex-1 max-w-5xl mx-auto w-full px-4 py-6">
+        <div class="flex flex-col lg:flex-row gap-6 h-full">
+            <!-- Text Area -->
+            <div class="flex-1 flex flex-col">
+                <textarea
+                    id="text-input"
+                    placeholder="Start typing or paste your text here…"
+                    class="flex-1 w-full min-h-[40vh] lg:min-h-[70vh] bg-surface border border-border rounded-2xl p-5 text-sm text-zinc-200 placeholder-zinc-600 outline-none focus:border-accent transition-colors leading-relaxed"
+                ></textarea>
             </div>
 
-            <!-- Right side: Statistics Dashboard -->
-            <div class="stats-dashboard">
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <span class="stat-value" id="word-count">0</span>
-                        <span class="stat-label">Words</span>
+            <!-- Stats Panel -->
+            <div class="lg:w-72 flex flex-col gap-4">
+                <!-- Core stats -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-surface border border-border rounded-xl p-4 text-center">
+                        <div id="word-count" class="text-2xl font-bold text-white">0</div>
+                        <div class="text-xs text-zinc-500 mt-1">Words</div>
                     </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="char-count">0</span>
-                        <span class="stat-label">Characters</span>
+                    <div class="bg-surface border border-border rounded-xl p-4 text-center">
+                        <div id="char-count" class="text-2xl font-bold text-white">0</div>
+                        <div class="text-xs text-zinc-500 mt-1">Characters</div>
                     </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="sentence-count">0</span>
-                        <span class="stat-label">Sentences</span>
+                    <div class="bg-surface border border-border rounded-xl p-4 text-center">
+                        <div id="sentence-count" class="text-2xl font-bold text-white">0</div>
+                        <div class="text-xs text-zinc-500 mt-1">Sentences</div>
                     </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="paragraph-count">0</span>
-                        <span class="stat-label">Paragraphs</span>
-                    </div>
-                </div>
-
-                <div class="detail-stats">
-                    <div class="detail-stat">
-                        <span class="detail-label">Reading Time</span>
-                        <span class="detail-value" id="reading-time">~ 0 min</span>
-                    </div>
-                     <div class="detail-stat">
-                        <span class="detail-label">Speaking Time</span>
-                        <span class="detail-value" id="speaking-time">~ 0 min</span>
-                    </div>
-                    <div class="detail-stat">
-                        <span class="detail-label">Readability</span>
-                        <span class="detail-value" id="readability">~ Grade 0</span>
-                    </div>
-                    <div class="detail-stat">
-                        <span class="detail-label">Avg. Sentence Length</span>
-                        <span class="detail-value" id="avg-sentence-length">0 words</span>
-                    </div>
-                     <div class="detail-stat">
-                        <span class="detail-label">Longest Sentence</span>
-                        <span class="detail-value" id="longest-sentence">0 words</span>
-                    </div>
-                     <div class="detail-stat">
-                        <span class="detail-label">Unique Words</span>
-                        <span class="detail-value" id="unique-words">0</span>
+                    <div class="bg-surface border border-border rounded-xl p-4 text-center">
+                        <div id="paragraph-count" class="text-2xl font-bold text-white">0</div>
+                        <div class="text-xs text-zinc-500 mt-1">Paragraphs</div>
                     </div>
                 </div>
 
-                <div class="word-frequency">
-                    <h4>Top Keywords</h4>
-                    <ul id="keyword-list">
-                        <li class="placeholder">Your most used words will appear here...</li>
+                <!-- Detail stats -->
+                <div class="bg-surface border border-border rounded-xl p-4 flex flex-col gap-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-zinc-500">Reading Time</span>
+                        <span id="reading-time" class="text-sm font-medium text-zinc-200">~ 0 min</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-zinc-500">Speaking Time</span>
+                        <span id="speaking-time" class="text-sm font-medium text-zinc-200">~ 0 min</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-zinc-500">Readability</span>
+                        <span id="readability" class="text-sm font-medium text-zinc-200">~ Grade 0</span>
+                    </div>
+                    <div class="border-t border-border"></div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-zinc-500">Avg. Sentence</span>
+                        <span id="avg-sentence-length" class="text-sm font-medium text-zinc-200">0 words</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-zinc-500">Longest Sentence</span>
+                        <span id="longest-sentence" class="text-sm font-medium text-zinc-200">0 words</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-zinc-500">Unique Words</span>
+                        <span id="unique-words" class="text-sm font-medium text-zinc-200">0</span>
+                    </div>
+                </div>
+
+                <!-- Keywords -->
+                <div class="bg-surface border border-border rounded-xl p-4">
+                    <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium mb-3">Top Keywords</p>
+                    <ul id="keyword-list" class="flex flex-col gap-2">
+                        <li class="text-xs text-zinc-600 italic">Your most used words will appear here…</li>
                     </ul>
                 </div>
             </div>
         </div>
     </main>
 
-    <footer>
-        <p>&copy; 2025 Student Toolkit. Built with ❤️ by Aviraj Saha in Kolkata.</p>
+    <footer class="border-t border-border mt-6">
+        <div class="max-w-5xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Runs entirely in your browser. Nothing is sent anywhere.</div>
     </footer>
 
     <script src="../scripts/word-counter.js"></script>
+    <script>
+        // Style keyword list items injected by word-counter.js
+        const style = document.createElement('style');
+        style.textContent = `
+            #keyword-list li:not(.placeholder) { display:flex; justify-content:space-between; align-items:center; font-size:0.8125rem; color:#a1a1aa; }
+            #keyword-list li .word { text-transform:capitalize; }
+            #keyword-list li .count { background:#1c1c1c; border:1px solid #2a2a2a; color:#818cf8; border-radius:9999px; padding:1px 8px; font-size:0.7rem; font-weight:600; }
+        `;
+        document.head.appendChild(style);
+    </script>
 </body>
 </html>
-
-

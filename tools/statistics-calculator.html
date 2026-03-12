@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics Calculator | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>body{background-color:#0a0a0a}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}</style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Statistics Calculator</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-3xl mx-auto w-full px-4 py-10">
+        <div class="mb-8"><h2 class="text-2xl font-bold text-white mb-1">Statistics Calculator</h2><p class="text-zinc-400 text-sm">Paste or type numbers — separated by commas, spaces, or new lines.</p></div>
+
+        <textarea id="numbers-input" placeholder="e.g.  5, 12, 3, 8, 15, 3.5, 22, 9" rows="4"
+            class="w-full bg-surface border border-border rounded-2xl p-5 text-sm text-zinc-200 placeholder-zinc-600 outline-none focus:border-accent transition-colors resize-none mb-4"></textarea>
+
+        <div id="results-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 hidden">
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-count" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Count</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-sum" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Sum</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-mean" class="text-2xl font-bold text-accent">—</div><div class="text-xs text-zinc-500 mt-1">Mean</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-median" class="text-2xl font-bold text-accent">—</div><div class="text-xs text-zinc-500 mt-1">Median</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-mode" class="text-xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Mode</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-range" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Range</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-stdev" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Std Dev (σ)</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-variance" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Variance</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-min" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Min</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-max" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Max</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-q1" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Q1</div></div>
+            <div class="bg-surface border border-border rounded-xl p-4 text-center"><div id="stat-q3" class="text-2xl font-bold text-white">—</div><div class="text-xs text-zinc-500 mt-1">Q3</div></div>
+        </div>
+        <p id="error-message" class="mt-4 text-sm text-red-400 bg-red-950/40 border border-red-900 rounded-xl px-4 py-3 hidden"></p>
+    </main>
+    <footer class="border-t border-border mt-auto"><div class="max-w-3xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Runs entirely in your browser.</div></footer>
+    <script src="../scripts/statistics-calculator.js"></script>
+</body>
+</html>

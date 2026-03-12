@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rotate PDF | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body{background-color:#0a0a0a}#drop-zone.drag-over{border-color:#6366f1;background-color:rgba(99,102,241,0.05)}
+        ::-webkit-scrollbar{width:6px;height:4px}::-webkit-scrollbar-track{background:#111}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+        #preview-loader::after{content:'';display:block;width:20px;height:20px;border:2px solid #333;border-top-color:#6366f1;border-radius:50%;animation:spin 0.7s linear infinite;margin:24px auto}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .page-thumb{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
+        .page-thumb canvas{border:1px solid #333;border-radius:6px;display:block;transition:border-color 0.2s;}
+        .page-thumb.selected canvas{border-color:#6366f1;box-shadow:0 0 0 2px rgba(99,102,241,0.3);}
+        .page-thumb .thumb-label{font-size:11px;color:#555;}
+        .rotation-badge{position:absolute;top:4px;right:4px;background:#6366f1;color:white;font-size:10px;border-radius:4px;padding:1px 4px;font-weight:600;}
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Rotate PDF</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-3xl mx-auto w-full px-4 py-10">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-white mb-1">Rotate PDF Pages</h2>
+            <p class="text-zinc-400 text-sm">Click pages to select them, then rotate. Or rotate all pages at once.</p>
+        </div>
+
+        <div id="drop-zone" class="border-2 border-dashed border-border rounded-2xl p-10 flex flex-col items-center gap-4 text-center transition-all duration-200 cursor-pointer">
+            <div class="text-zinc-600"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></div>
+            <div><p class="text-zinc-300 font-medium">Drop a PDF here</p><p class="text-zinc-600 text-sm mt-1">or</p></div>
+            <button id="browse-btn" class="px-4 py-2 rounded-lg bg-surface border border-border text-zinc-300 text-sm font-medium hover:border-accent/60 hover:text-white transition-all">Browse File</button>
+            <input type="file" id="file-input" accept="application/pdf" hidden>
+        </div>
+
+        <div id="rotate-panel" class="mt-6" hidden>
+            <div id="file-info-display" class="text-sm text-zinc-400 bg-surface border border-border rounded-xl px-4 py-3 mb-4"></div>
+            <!-- Controls -->
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button id="select-all-btn" class="px-3 py-2 rounded-lg bg-surface border border-border text-zinc-300 text-xs font-medium hover:border-accent/60 transition-all">Select All</button>
+                <button id="deselect-all-btn" class="px-3 py-2 rounded-lg bg-surface border border-border text-zinc-300 text-xs font-medium hover:border-accent/60 transition-all">Deselect</button>
+                <div class="w-px bg-border mx-1"></div>
+                <button id="rotate-cw-btn" class="px-3 py-2 rounded-lg bg-surface border border-border text-zinc-300 text-xs font-medium hover:border-accent/60 transition-all flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-3-7.7L21 8"/></svg>
+                    Rotate CW
+                </button>
+                <button id="rotate-ccw-btn" class="px-3 py-2 rounded-lg bg-surface border border-border text-zinc-300 text-xs font-medium hover:border-accent/60 transition-all flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:scaleX(-1)"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-3-7.7L21 8"/></svg>
+                    Rotate CCW
+                </button>
+                <button id="rotate-180-btn" class="px-3 py-2 rounded-lg bg-surface border border-border text-zinc-300 text-xs font-medium hover:border-accent/60 transition-all">180°</button>
+            </div>
+            <!-- Page thumbnails -->
+            <div id="preview-loader" hidden></div>
+            <div id="page-thumbs" class="overflow-x-auto">
+                <div id="thumbs-inner" class="flex gap-3 pb-2 min-h-[120px]"></div>
+            </div>
+        </div>
+
+        <p id="error-message" class="mt-4 text-sm text-red-400 bg-red-950/40 border border-red-900 rounded-xl px-4 py-3" hidden></p>
+        <div class="mt-6">
+            <button id="apply-btn" class="w-full py-3 px-6 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-indigo-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed" disabled>Apply Rotations & Download</button>
+        </div>
+    </main>
+    <footer class="border-t border-border"><div class="max-w-3xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Nothing is uploaded. Runs entirely in your browser.</div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="../scripts/rotate-pdf.js"></script>
+</body>
+</html>

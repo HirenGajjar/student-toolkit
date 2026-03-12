@@ -1,51 +1,91 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Markdown Preview | Student Toolkit</title>
-    <link rel="stylesheet" href="../style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { surface: '#111111', border: '#222222', accent: '#6366f1' }, fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+        }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-</head>
-<body>
-    <header class="tool-header">
-        <div class="container">
-            <a href="../index.html" class="back-link">&larr; Back to All Tools</a>
-            <h1>Markdown Preview</h1>
-            <p class="subtitle">Write in Markdown and see the rendered HTML in real-time.</p>
-        </div>
-    </main>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        body { background-color: #0a0a0a; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        #markdown-input { resize: none; }
 
-    <div class="markdown-container container">
-        <!-- Editor Panel -->
-        <div class="markdown-panel">
-            <div class="panel-header">
-                <span>MARKDOWN</span>
+        /* Markdown preview typography */
+        #preview-output { color: #d4d4d8; line-height: 1.7; font-size: 0.9375rem; }
+        #preview-output h1, #preview-output h2, #preview-output h3, #preview-output h4 { color: white; font-weight: 600; margin: 1.25em 0 0.5em; line-height: 1.3; }
+        #preview-output h1 { font-size: 1.5rem; }
+        #preview-output h2 { font-size: 1.25rem; border-bottom: 1px solid #222; padding-bottom: 0.4em; }
+        #preview-output h3 { font-size: 1.1rem; }
+        #preview-output p { margin: 0.75em 0; }
+        #preview-output a { color: #818cf8; text-decoration: underline; }
+        #preview-output code { background: #1c1c1c; color: #a78bfa; padding: 2px 6px; border-radius: 5px; font-size: 0.85em; font-family: 'Fira Code', monospace; }
+        #preview-output pre { background: #111; border: 1px solid #222; border-radius: 10px; padding: 16px; overflow-x: auto; margin: 1em 0; }
+        #preview-output pre code { background: none; padding: 0; color: #d4d4d8; }
+        #preview-output blockquote { border-left: 3px solid #6366f1; padding-left: 16px; margin: 1em 0; color: #71717a; }
+        #preview-output ul, #preview-output ol { padding-left: 1.5em; margin: 0.75em 0; }
+        #preview-output li { margin: 0.3em 0; }
+        #preview-output hr { border: none; border-top: 1px solid #222; margin: 1.5em 0; }
+        #preview-output table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.9rem; }
+        #preview-output th { background: #1c1c1c; color: white; padding: 8px 12px; text-align: left; border: 1px solid #2a2a2a; }
+        #preview-output td { padding: 8px 12px; border: 1px solid #1c1c1c; }
+        #preview-output img { max-width: 100%; border-radius: 8px; }
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+
+    <!-- FIXED: was missing closing </header> tag in original -->
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-full px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    All Tools
+                </a>
+                <div class="w-px h-5 bg-border"></div>
+                <h1 class="font-semibold text-white text-sm">Markdown Preview</h1>
             </div>
-            <textarea id="markdown-input" placeholder="Type your Markdown here..."></textarea>
+            <button id="copy-html-btn" class="px-3 py-1.5 rounded-lg bg-surface border border-border text-zinc-300 text-xs font-medium hover:border-accent/60 hover:text-white transition-all">
+                Copy HTML
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden" style="height: calc(100vh - 57px);">
+        <!-- Editor Panel -->
+        <div class="flex-1 flex flex-col border-r border-border min-h-[40vh] lg:min-h-0">
+            <div class="px-4 py-2 border-b border-border flex items-center">
+                <span class="text-xs font-semibold text-zinc-600 uppercase tracking-widest">Markdown</span>
+            </div>
+            <textarea
+                id="markdown-input"
+                placeholder="Type your Markdown here…"
+                class="flex-1 w-full bg-transparent p-5 text-sm text-zinc-300 placeholder-zinc-700 outline-none font-mono leading-relaxed"
+                spellcheck="false"
+            ></textarea>
         </div>
 
         <!-- Preview Panel -->
-        <div class="markdown-panel">
-            <div class="panel-header">
-                <span>PREVIEW</span>
-                <button id="copy-html-btn" class="button-secondary">Copy HTML</button>
+        <div class="flex-1 flex flex-col overflow-hidden min-h-[40vh] lg:min-h-0">
+            <div class="px-4 py-2 border-b border-border flex items-center">
+                <span class="text-xs font-semibold text-zinc-600 uppercase tracking-widest">Preview</span>
             </div>
-            <div id="preview-output" class="preview-content"></div>
+            <div id="preview-output" class="flex-1 overflow-y-auto p-5"></div>
         </div>
-    </div>
+    </main>
 
-    <footer>
-        <p>&copy; 2025 Student Toolkit. Built with ❤️ by Aviraj Saha in Kolkata.</p>
-    </footer>
-
-    <!-- Required Library -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
-    <!-- Tool-specific script -->
     <script src="../scripts/markdown-preview.js"></script>
 </body>
 </html>
-

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>body{background-color:#0a0a0a}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}#qr-output canvas{border-radius:12px;max-width:240px;width:100%;}</style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">QR Code Generator</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-2xl mx-auto w-full px-4 py-10">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-white mb-1">QR Code Generator</h2>
+            <p class="text-zinc-400 text-sm">Generate a QR code for any URL, text, email, or Wi-Fi credentials.</p>
+        </div>
+
+        <!-- Type selector -->
+        <div class="mb-5">
+            <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium mb-3">Type</p>
+            <div class="flex flex-wrap gap-2" id="type-selector">
+                <button class="qr-type-btn px-3 py-1.5 rounded-lg text-sm border border-accent bg-accent/10 text-white transition-all" data-type="url">URL</button>
+                <button class="qr-type-btn px-3 py-1.5 rounded-lg text-sm border border-border text-zinc-400 hover:border-accent/60 transition-all" data-type="text">Text</button>
+                <button class="qr-type-btn px-3 py-1.5 rounded-lg text-sm border border-border text-zinc-400 hover:border-accent/60 transition-all" data-type="email">Email</button>
+                <button class="qr-type-btn px-3 py-1.5 rounded-lg text-sm border border-border text-zinc-400 hover:border-accent/60 transition-all" data-type="wifi">Wi-Fi</button>
+                <button class="qr-type-btn px-3 py-1.5 rounded-lg text-sm border border-border text-zinc-400 hover:border-accent/60 transition-all" data-type="phone">Phone</button>
+            </div>
+        </div>
+
+        <!-- URL / Text / Phone input -->
+        <div id="simple-input" class="mb-5">
+            <input type="text" id="qr-input" placeholder="https://example.com"
+                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors">
+        </div>
+
+        <!-- Email input -->
+        <div id="email-input" class="mb-5 flex flex-col gap-3 hidden">
+            <input type="email" id="qr-email" placeholder="recipient@example.com" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors">
+            <input type="text" id="qr-subject" placeholder="Subject (optional)" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors">
+            <textarea id="qr-body" placeholder="Body (optional)" rows="3" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors resize-none"></textarea>
+        </div>
+
+        <!-- Wi-Fi input -->
+        <div id="wifi-input" class="mb-5 flex flex-col gap-3 hidden">
+            <input type="text" id="wifi-ssid" placeholder="Network name (SSID)" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors">
+            <input type="password" id="wifi-password" placeholder="Password" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors">
+            <select id="wifi-security" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none focus:border-accent transition-colors">
+                <option value="WPA">WPA/WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="">None (open)</option>
+            </select>
+        </div>
+
+        <!-- Options -->
+        <div class="flex items-center gap-4 mb-6 flex-wrap">
+            <div class="flex items-center gap-2">
+                <label class="text-xs text-zinc-500 uppercase tracking-widest font-medium">Size</label>
+                <select id="qr-size" class="bg-surface border border-border rounded-lg px-2 py-1.5 text-sm text-zinc-100 outline-none focus:border-accent transition-colors">
+                    <option value="200">Small</option>
+                    <option value="300" selected>Medium</option>
+                    <option value="500">Large</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-2">
+                <label class="text-xs text-zinc-500 uppercase tracking-widest font-medium">Error correction</label>
+                <select id="qr-error" class="bg-surface border border-border rounded-lg px-2 py-1.5 text-sm text-zinc-100 outline-none focus:border-accent transition-colors">
+                    <option value="L">Low</option>
+                    <option value="M" selected>Medium</option>
+                    <option value="H">High</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- QR Output -->
+        <div id="qr-output" class="flex flex-col items-center gap-4 py-8 hidden">
+            <div id="qr-canvas-container" class="bg-white p-4 rounded-2xl"></div>
+            <button id="download-btn" class="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-indigo-400 transition-colors">Download PNG</button>
+        </div>
+
+        <p id="error-message" class="mt-2 text-sm text-red-400 bg-red-950/40 border border-red-900 rounded-xl px-4 py-3" hidden></p>
+    </main>
+    <footer class="border-t border-border mt-auto"><div class="max-w-2xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Runs entirely in your browser.</div></footer>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+    <script src="../scripts/qr-generator.js"></script>
+</body>
+</html>

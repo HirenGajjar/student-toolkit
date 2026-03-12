@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encoder / Decoder | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>body{background-color:#0a0a0a}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}.mono{font-family:'Fira Code','Cascadia Code',monospace;font-size:0.85rem;}</style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Base64</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-3xl mx-auto w-full px-4 py-10">
+        <div class="mb-8"><h2 class="text-2xl font-bold text-white mb-1">Base64 Encoder / Decoder</h2><p class="text-zinc-400 text-sm">Encode text or files to Base64, or decode Base64 strings. Works entirely offline.</p></div>
+
+        <!-- Mode tabs -->
+        <div class="flex gap-2 mb-6">
+            <button id="tab-encode" class="px-4 py-2 rounded-xl text-sm font-medium border border-accent bg-accent/10 text-white">Encode</button>
+            <button id="tab-decode" class="px-4 py-2 rounded-xl text-sm font-medium border border-border text-zinc-400 hover:border-accent/50">Decode</button>
+            <button id="tab-file" class="px-4 py-2 rounded-xl text-sm font-medium border border-border text-zinc-400 hover:border-accent/50">File → Base64</button>
+        </div>
+
+        <!-- Text panels -->
+        <div id="text-panel" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label id="input-label" class="text-xs text-zinc-500 uppercase tracking-widest font-medium mb-2 block">Plain Text</label>
+                <textarea id="text-input" rows="10" placeholder="Type or paste here…" class="mono w-full bg-surface border border-border rounded-2xl p-4 text-zinc-200 placeholder-zinc-700 outline-none focus:border-accent transition-colors resize-none"></textarea>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label id="output-label" class="text-xs text-zinc-500 uppercase tracking-widest font-medium">Base64</label>
+                    <button id="copy-output" class="text-xs text-zinc-500 hover:text-white transition-colors px-2 py-0.5 rounded border border-border hover:border-zinc-500">Copy</button>
+                </div>
+                <textarea id="text-output" rows="10" readonly placeholder="Output will appear here…" class="mono w-full bg-surface border border-border rounded-2xl p-4 text-accent placeholder-zinc-700 outline-none resize-none"></textarea>
+            </div>
+        </div>
+
+        <!-- File panel -->
+        <div id="file-panel" class="hidden">
+            <div id="file-drop" class="border-2 border-dashed border-border rounded-2xl p-10 text-center cursor-pointer hover:border-accent/50 transition-colors">
+                <p class="text-zinc-400 text-sm font-medium">Drop any file here</p>
+                <p class="text-zinc-600 text-xs mt-1">or <span class="text-accent cursor-pointer" id="file-browse-trigger">browse</span></p>
+                <input type="file" id="file-input-b64" hidden>
+            </div>
+            <div id="file-result" class="mt-4 hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <p id="file-name" class="text-sm text-zinc-400"></p>
+                    <button id="copy-file-b64" class="text-xs text-zinc-500 hover:text-white transition-colors px-2 py-0.5 rounded border border-border">Copy</button>
+                </div>
+                <textarea id="file-output" rows="8" readonly class="mono w-full bg-surface border border-border rounded-2xl p-4 text-accent outline-none resize-none text-xs"></textarea>
+                <button id="download-file-b64" class="mt-3 px-5 py-2 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-indigo-400 transition-colors">Download as .txt</button>
+            </div>
+        </div>
+        <p id="error-message" class="mt-4 text-sm text-red-400 bg-red-950/40 border border-red-900 rounded-xl px-4 py-3 hidden"></p>
+    </main>
+    <footer class="border-t border-border mt-auto"><div class="max-w-3xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Runs entirely in your browser.</div></footer>
+    <script src="../scripts/base64.js"></script>
+</body>
+</html>

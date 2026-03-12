@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown Timer | Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{surface:'#111111',border:'#222222',accent:'#6366f1'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>body{background-color:#0a0a0a}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}.time-digit{font-family:'Inter',sans-serif;font-weight:700;font-size:3.5rem;line-height:1;letter-spacing:-0.04em;}.time-unit{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:#555;margin-top:4px;}@keyframes pulse-ring{0%{transform:scale(0.9);opacity:0.8}50%{transform:scale(1.02);opacity:1}100%{transform:scale(0.9);opacity:0.8}}.urgent{animation:pulse-ring 1s ease-in-out infinite;}</style>
+</head>
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-border">
+        <div class="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
+            <a href="../index.html" class="text-zinc-500 hover:text-white transition-colors flex items-center gap-1.5 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>All Tools</a>
+            <div class="w-px h-5 bg-border"></div>
+            <h1 class="font-semibold text-white text-sm">Countdown Timer</h1>
+        </div>
+    </header>
+    <main class="flex-1 max-w-2xl mx-auto w-full px-4 py-10">
+        <div class="mb-8"><h2 class="text-2xl font-bold text-white mb-1">Countdown Timer</h2><p class="text-zinc-400 text-sm">Exam countdowns, deadlines, presentation timers.</p></div>
+
+        <!-- Event label -->
+        <input type="text" id="event-label" placeholder="What are you counting down to? (e.g. Final Exam)" class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-accent transition-colors mb-4">
+
+        <!-- Tabs: deadline mode vs duration mode -->
+        <div class="flex gap-2 mb-5">
+            <button id="tab-deadline" class="px-4 py-2 rounded-xl text-sm font-medium border border-accent bg-accent/10 text-white">To a date/time</button>
+            <button id="tab-duration" class="px-4 py-2 rounded-xl text-sm font-medium border border-border text-zinc-400 hover:border-accent/50">Set duration</button>
+        </div>
+
+        <!-- Deadline input -->
+        <div id="deadline-panel" class="mb-6">
+            <input type="datetime-local" id="deadline-input" class="bg-surface border border-border rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none focus:border-accent transition-colors w-full md:w-auto">
+        </div>
+
+        <!-- Duration input -->
+        <div id="duration-panel" class="hidden mb-6">
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="text-center"><input type="number" id="dur-hours" min="0" max="99" value="0" class="w-20 bg-surface border border-border rounded-xl px-3 py-3 text-center text-lg font-bold text-white outline-none focus:border-accent transition-colors"><div class="text-xs text-zinc-600 mt-1">Hours</div></div>
+                <div class="text-2xl font-bold text-zinc-700 pb-4">:</div>
+                <div class="text-center"><input type="number" id="dur-minutes" min="0" max="59" value="25" class="w-20 bg-surface border border-border rounded-xl px-3 py-3 text-center text-lg font-bold text-white outline-none focus:border-accent transition-colors"><div class="text-xs text-zinc-600 mt-1">Minutes</div></div>
+                <div class="text-2xl font-bold text-zinc-700 pb-4">:</div>
+                <div class="text-center"><input type="number" id="dur-seconds" min="0" max="59" value="0" class="w-20 bg-surface border border-border rounded-xl px-3 py-3 text-center text-lg font-bold text-white outline-none focus:border-accent transition-colors"><div class="text-xs text-zinc-600 mt-1">Seconds</div></div>
+            </div>
+        </div>
+
+        <!-- Display -->
+        <div id="timer-display" class="bg-surface border border-border rounded-2xl p-8 text-center mb-6">
+            <p id="event-name-display" class="text-xs text-zinc-600 uppercase tracking-widest mb-4"></p>
+            <div class="flex items-center justify-center gap-4">
+                <div class="text-center"><div id="d-days" class="time-digit text-white">00</div><div class="time-unit">days</div></div>
+                <div class="time-digit text-zinc-700 mb-5">:</div>
+                <div class="text-center"><div id="d-hours" class="time-digit text-white">00</div><div class="time-unit">hours</div></div>
+                <div class="time-digit text-zinc-700 mb-5">:</div>
+                <div class="text-center"><div id="d-minutes" class="time-digit text-white">00</div><div class="time-unit">min</div></div>
+                <div class="time-digit text-zinc-700 mb-5">:</div>
+                <div class="text-center"><div id="d-seconds" class="time-digit text-accent">00</div><div class="time-unit">sec</div></div>
+            </div>
+            <p id="done-message" class="text-green-400 font-semibold mt-4 hidden text-lg">⏰ Time's up!</p>
+        </div>
+
+        <div class="flex gap-3 justify-center">
+            <button id="start-btn" class="px-8 py-3 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-indigo-400 transition-colors">Start</button>
+            <button id="pause-btn" class="px-6 py-3 rounded-xl border border-border text-zinc-300 font-semibold text-sm hover:border-zinc-500 transition-colors hidden">Pause</button>
+            <button id="reset-btn" class="px-6 py-3 rounded-xl border border-border text-zinc-500 font-semibold text-sm hover:border-zinc-500 transition-colors">Reset</button>
+        </div>
+
+        <!-- Saved countdowns -->
+        <div class="mt-10">
+            <p class="text-xs text-zinc-500 uppercase tracking-widest font-medium mb-3">Saved countdowns</p>
+            <div id="saved-list" class="flex flex-col gap-2"></div>
+        </div>
+    </main>
+    <footer class="border-t border-border mt-auto"><div class="max-w-2xl mx-auto px-4 py-4 text-center text-xs text-zinc-700">Runs entirely in your browser.</div></footer>
+    <script src="../scripts/countdown-timer.js"></script>
+</body>
+</html>
