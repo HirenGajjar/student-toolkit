@@ -21,6 +21,20 @@ document.addEventListener('DOMContentLoaded', () => {
     addMoreBtn.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', () => { handleFiles(Array.from(fileInput.files)); fileInput.value = ''; });
 
+    document.addEventListener('paste', e => {
+        const pastedFiles = [];
+        if (e.clipboardData && e.clipboardData.items) {
+            for (const item of e.clipboardData.items) {
+                if (item.type.indexOf('image/') === 0) {
+                    pastedFiles.push(item.getAsFile());
+                }
+            }
+        }
+        if (pastedFiles.length > 0) {
+            handleFiles(pastedFiles);
+        }
+    });
+
     function handleFiles(files) {
         const imgs = files.filter(f => f.type.startsWith('image/'));
         if (imgs.length === 0) { showError('Please select image files (JPG, PNG, WebP, GIF).'); return; }
