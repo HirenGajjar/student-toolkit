@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Hyperlinks to PDF — Student Toolkit</title>
+    <meta name="description" content="Embed clickable hyperlinks into any PDF — fully in-browser, nothing uploaded.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: { surface: '#111111', border: '#222222', accent: '#6366f1' },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+
+        #drop-zone.drag-over {
+            border-color: #6366f1;
+            background-color: rgba(99, 102, 241, 0.06);
+        }
+
+        .link-row {
+            animation: fadeIn 0.18s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-[#0a0a0a] text-zinc-100 font-sans min-h-screen">
+
+    <!-- ── Header ── -->
+    <header class="sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-[#222]">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3">
+            <a href="../index.html"
+                class="text-zinc-500 hover:text-white transition-colors p-1 -ml-1 rounded-lg hover:bg-white/5"
+                title="Back to toolkit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </a>
+            <div>
+                <h1 class="font-semibold text-white tracking-tight leading-none">Add Hyperlinks to PDF</h1>
+                <p class="text-zinc-500 text-xs mt-0.5">Browser-only · Private · Nothing uploaded</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 py-10 space-y-8">
+
+        <!-- ── Upload Zone ── -->
+        <section id="upload-section">
+            <div id="drop-zone"
+                class="border-2 border-dashed border-[#333] rounded-2xl p-12 text-center cursor-pointer transition-all duration-200 hover:border-accent/50 hover:bg-white/[.02]"
+                role="button" tabindex="0" aria-label="Upload a PDF file">
+                <div class="text-accent mb-4 flex justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="12" y1="13" x2="12" y2="19"></line>
+                        <polyline points="9 16 12 19 15 16"></polyline>
+                    </svg>
+                </div>
+                <p class="text-white font-medium text-sm mb-1">Drop your PDF here</p>
+                <p class="text-zinc-500 text-xs">or click to browse</p>
+                <input type="file" id="file-input" accept=".pdf" class="hidden">
+            </div>
+        </section>
+
+        <!-- ── Editor (shown after upload) ── -->
+        <section id="editor-section" class="hidden space-y-6">
+
+            <!-- File info bar -->
+            <div class="flex items-center justify-between bg-surface border border-[#222] rounded-xl px-4 py-3">
+                <div class="flex items-center gap-3">
+                    <div class="text-accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <p id="file-name" class="text-sm font-medium text-white truncate max-w-[260px]">filename.pdf</p>
+                        <p id="file-meta" class="text-xs text-zinc-500 mt-0.5">— pages</p>
+                    </div>
+                </div>
+                <button id="change-file-btn"
+                    class="text-xs text-zinc-500 hover:text-white transition-colors border border-[#333] hover:border-zinc-500 rounded-lg px-3 py-1.5">
+                    Change file
+                </button>
+            </div>
+
+            <!-- How it works note -->
+            <div class="bg-[#111] border border-[#222] rounded-xl px-4 py-3 flex gap-3 text-xs text-zinc-400">
+                <svg class="shrink-0 text-accent mt-0.5" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>
+                    Each link adds a <strong class="text-zinc-300">clickable annotation</strong> to the chosen page.
+                    With a <strong class="text-zinc-300">display label</strong>, the text is also drawn visibly on the
+                    PDF.
+                    Without one, the link is an invisible hotspot — perfect for making existing URL text clickable.
+                </span>
+            </div>
+
+            <!-- Links list -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold text-zinc-500 uppercase tracking-widest">Links to add</h2>
+                    <button id="add-link-btn"
+                        class="flex items-center gap-1.5 text-xs font-medium text-accent border border-accent/40 hover:border-accent hover:bg-accent/10 rounded-lg px-3 py-1.5 transition-all duration-150">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Add link
+                    </button>
+                </div>
+
+                <div id="links-list" class="space-y-3"></div>
+
+                <p id="empty-hint" class="text-zinc-600 text-sm text-center py-6">
+                    Click <span class="text-zinc-400">+ Add link</span> above to start.
+                </p>
+            </div>
+
+            <!-- Generate button -->
+            <div class="pt-2">
+                <button id="generate-btn"
+                    class="w-full flex items-center justify-center gap-2 bg-accent hover:bg-indigo-400 text-white font-semibold text-sm rounded-xl px-6 py-3.5 transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
+                    disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download PDF with links
+                </button>
+
+                <p id="status-msg" class="text-center text-xs text-zinc-500 mt-3 hidden"></p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="border-t border-[#222] mt-16">
+        <div class="max-w-3xl mx-auto px-4 py-5 text-center text-xs text-zinc-600">
+            Part of <a href="../index.html" class="hover:text-zinc-400 transition-colors">Student Toolkit</a>
+            · Everything runs in your browser · No uploads, ever.
+        </div>
+    </footer>
+
+    <script>
+        const { PDFDocument, PDFName, PDFArray, PDFString, StandardFonts, rgb } = PDFLib;
+
+        // ── State ──────────────────────────────────────────────────────────────────
+        let pdfBytes = null;
+        let pageCount = 0;
+        let linkCounter = 0;
+
+        // ── DOM refs ───────────────────────────────────────────────────────────────
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const uploadSection = document.getElementById('upload-section');
+        const editorSection = document.getElementById('editor-section');
+        const fileNameEl = document.getElementById('file-name');
+        const fileMetaEl = document.getElementById('file-meta');
+        const changeFileBtn = document.getElementById('change-file-btn');
+        const addLinkBtn = document.getElementById('add-link-btn');
+        const linksList = document.getElementById('links-list');
+        const emptyHint = document.getElementById('empty-hint');
+        const generateBtn = document.getElementById('generate-btn');
+        const statusMsg = document.getElementById('status-msg');
+
+        // ── Drag-and-drop ──────────────────────────────────────────────────────────
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type === 'application/pdf') loadFile(file);
+            else showStatus('Please drop a valid PDF file.', 'error');
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) loadFile(fileInput.files[0]);
+        });
+        changeFileBtn.addEventListener('click', () => {
+            pdfBytes = null; pageCount = 0;
+            linksList.innerHTML = '';
+            updateUI();
+            uploadSection.classList.remove('hidden');
+            editorSection.classList.add('hidden');
+            fileInput.value = '';
+        });
+
+        // ── Load PDF ───────────────────────────────────────────────────────────────
+        async function loadFile(file) {
+            showStatus('Reading PDF…', 'info');
+            const reader = new FileReader();
+            reader.onload = async e => {
+                try {
+                    pdfBytes = new Uint8Array(e.target.result);
+                    const doc = await PDFDocument.load(pdfBytes);
+                    pageCount = doc.getPageCount();
+                    fileNameEl.textContent = file.name;
+                    fileMetaEl.textContent = `${pageCount} page${pageCount !== 1 ? 's' : ''}`;
+                    uploadSection.classList.add('hidden');
+                    editorSection.classList.remove('hidden');
+                    hideStatus();
+                    // Add first link row automatically
+                    if (linksList.children.length === 0) addLinkRow();
+                } catch {
+                    showStatus('Could not read this PDF. Make sure it is not password-protected.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ── Link row management ────────────────────────────────────────────────────
+        addLinkBtn.addEventListener('click', addLinkRow);
+
+        function addLinkRow() {
+            const id = ++linkCounter;
+            emptyHint.classList.add('hidden');
+
+            const row = document.createElement('div');
+            row.className = 'link-row bg-surface border border-[#222] rounded-xl p-4 space-y-3';
+            row.dataset.id = id;
+
+            row.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-400 uppercase tracking-widest">Link ${id}</span>
+        <button class="remove-btn text-zinc-600 hover:text-red-400 transition-colors p-1 rounded-lg hover:bg-red-500/10"
+                title="Remove this link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <!-- URL -->
+        <div class="col-span-2 space-y-1.5">
+          <label class="text-xs text-zinc-500">URL <span class="text-red-400">*</span></label>
+          <input type="url" class="url-input w-full bg-[#0a0a0a] border border-[#333] focus:border-accent rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 outline-none transition-colors"
+                 placeholder="https://example.com">
+        </div>
+        <!-- Page number -->
+        <div class="space-y-1.5">
+          <label class="text-xs text-zinc-500">Page <span class="text-red-400">*</span></label>
+          <input type="number" class="page-input w-full bg-[#0a0a0a] border border-[#333] focus:border-accent rounded-lg px-3 py-2 text-sm text-white outline-none transition-colors"
+                 min="1" max="${pageCount}" value="1" placeholder="1">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <!-- Label (optional) -->
+        <div class="col-span-2 space-y-1.5">
+          <label class="text-xs text-zinc-500">Display label <span class="text-zinc-600">(optional)</span></label>
+          <input type="text" class="label-input w-full bg-[#0a0a0a] border border-[#333] focus:border-accent rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 outline-none transition-colors"
+                 placeholder="e.g. View source →">
+        </div>
+        <!-- Position preset -->
+        <div class="space-y-1.5">
+          <label class="text-xs text-zinc-500">Position</label>
+          <select class="position-select w-full bg-[#0a0a0a] border border-[#333] focus:border-accent rounded-lg px-3 py-2 text-sm text-white outline-none transition-colors cursor-pointer">
+            <option value="bottom-left">Bottom left</option>
+            <option value="bottom-center">Bottom center</option>
+            <option value="bottom-right">Bottom right</option>
+            <option value="top-left">Top left</option>
+            <option value="top-center">Top center</option>
+            <option value="top-right">Top right</option>
+          </select>
+        </div>
+      </div>
+    `;
+
+            row.querySelector('.remove-btn').addEventListener('click', () => {
+                row.remove();
+                if (linksList.children.length === 0) emptyHint.classList.remove('hidden');
+                updateGenerateBtn();
+            });
+
+            row.querySelector('.url-input').addEventListener('input', updateGenerateBtn);
+
+            linksList.appendChild(row);
+            updateGenerateBtn();
+            row.querySelector('.url-input').focus();
+        }
+
+        function updateGenerateBtn() {
+            const rows = linksList.querySelectorAll('.link-row');
+            const hasValidLink = [...rows].some(r => isValidUrl(r.querySelector('.url-input').value.trim()));
+            generateBtn.disabled = rows.length === 0 || !hasValidLink;
+        }
+
+        function isValidUrl(str) {
+            try { return Boolean(new URL(str)); } catch { return false; }
+        }
+
+        // ── Generate PDF ───────────────────────────────────────────────────────────
+        generateBtn.addEventListener('click', async () => {
+            if (!pdfBytes) return;
+
+            const rows = [...linksList.querySelectorAll('.link-row')];
+            const links = rows.map(row => ({
+                url: row.querySelector('.url-input').value.trim(),
+                page: parseInt(row.querySelector('.page-input').value, 10),
+                label: row.querySelector('.label-input').value.trim(),
+                position: row.querySelector('.position-select').value,
+            })).filter(l => isValidUrl(l.url) && l.page >= 1 && l.page <= pageCount);
+
+            if (links.length === 0) {
+                showStatus('Add at least one valid URL before generating.', 'error');
+                return;
+            }
+
+            generateBtn.disabled = true;
+            showStatus('Embedding links…', 'info');
+
+            try {
+                const pdfDoc = await PDFDocument.load(pdfBytes);
+                const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+                const fontSize = 10;
+                const linkH = 22;   // annotation rect height
+                const linkW = 200;  // annotation rect width
+                const margin = 36;   // edge padding in pts
+
+                for (const link of links) {
+                    const page = pdfDoc.getPage(link.page - 1);
+                    const { width, height } = page.getSize();
+
+                    // Resolve position (PDF origin: bottom-left)
+                    let x, y;
+                    const [vAlign, hAlign] = link.position.split('-');
+
+                    if (hAlign === 'left') x = margin;
+                    else if (hAlign === 'right') x = width - linkW - margin;
+                    else x = (width - linkW) / 2;  // center
+
+                    if (vAlign === 'top') y = height - margin - linkH;
+                    else y = margin;   // bottom
+
+                    // Draw visible label if provided
+                    if (link.label) {
+                        const textWidth = font.widthOfTextAtSize(link.label, fontSize);
+                        const boxW = Math.max(textWidth + 20, linkW);
+                        const boxX = hAlign === 'right' ? width - boxW - margin
+                            : hAlign === 'center' ? (width - boxW) / 2
+                                : margin;
+
+                        // Filled rounded rect background
+                        page.drawRectangle({
+                            x: boxX, y,
+                            width: boxW, height: linkH,
+                            color: rgb(0.24, 0.24, 0.98),
+                            opacity: 0.12,
+                        });
+                        // Border
+                        page.drawRectangle({
+                            x: boxX, y,
+                            width: boxW, height: linkH,
+                            color: rgb(0.38, 0.39, 0.98),
+                            opacity: 0.7,
+                            borderColor: rgb(0.38, 0.39, 0.98),
+                            borderWidth: 0.8,
+                        });
+                        // Text
+                        page.drawText(link.label, {
+                            x: boxX + 10,
+                            y: y + (linkH - fontSize) / 2,
+                            size: fontSize,
+                            font,
+                            color: rgb(0.55, 0.56, 1),
+                        });
+
+                        // Use the box dimensions for the annotation
+                        x = boxX;
+                    }
+
+                    // Add URI link annotation
+                    const annotRef = pdfDoc.context.register(
+                        pdfDoc.context.obj({
+                            Type: 'Annot',
+                            Subtype: 'Link',
+                            Rect: [x, y, x + linkW, y + linkH],
+                            Border: [0, 0, 0],
+                            A: {
+                                Type: 'Action',
+                                S: 'URI',
+                                URI: PDFString.of(link.url),
+                            },
+                        })
+                    );
+
+                    // Append to page's Annots array (preserving existing annotations)
+                    const existing = page.node.get(PDFName.of('Annots'));
+                    if (existing instanceof PDFArray) {
+                        existing.push(annotRef);
+                    } else {
+                        page.node.set(PDFName.of('Annots'), pdfDoc.context.obj([annotRef]));
+                    }
+                }
+
+                const outBytes = await pdfDoc.save();
+                downloadBytes(outBytes, withSuffix(fileNameEl.textContent, '-linked'));
+
+                showStatus(`✓ Done — ${links.length} link${links.length !== 1 ? 's' : ''} embedded.`, 'success');
+            } catch (err) {
+                showStatus('Something went wrong while processing the PDF. ' + err.message, 'error');
+            } finally {
+                updateGenerateBtn();
+            }
+        });
+
+        // ── Helpers ────────────────────────────────────────────────────────────────
+        function downloadBytes(bytes, filename) {
+            const blob = new Blob([bytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        function withSuffix(name, suffix) {
+            return name.endsWith('.pdf')
+                ? name.slice(0, -4) + suffix + '.pdf'
+                : name + suffix + '.pdf';
+        }
+
+        function showStatus(msg, type) {
+            statusMsg.textContent = msg;
+            statusMsg.className = 'text-center text-xs mt-3 ' + (
+                type === 'error' ? 'text-red-400' :
+                    type === 'success' ? 'text-emerald-400' : 'text-zinc-400'
+            );
+            statusMsg.classList.remove('hidden');
+        }
+
+        function hideStatus() {
+            statusMsg.classList.add('hidden');
+        }
+
+        function updateUI() {
+            updateGenerateBtn();
+            if (linksList.children.length === 0) emptyHint.classList.remove('hidden');
+        }
+    </script>
+</body>
+
+</html>
